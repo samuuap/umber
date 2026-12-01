@@ -42,3 +42,6 @@ skills-lock.json
 # vídeos generados con brag
 /brag*
 brag*/
+
+# Bocetos de la fase de diseño
+.superpowers/

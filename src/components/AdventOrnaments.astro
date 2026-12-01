@@ -1,0 +1,54 @@
+---
+/**
+ * Bolas de Navidad que cuelgan de la guirnalda por los lados, balanceándose muy
+ * despacio. Solo en el ordenador, donde hay margen: dos por lado y, en
+ * pantallas anchas, una más. Decorativas (`aria-hidden`). Las clases van
+ * enteras para que Tailwind las encuentre; nada de `style` por la CSP.
+ */
+interface Ornament {
+  /** Posición y largo del hilo, en clases de Tailwind. */
+  readonly place: string;
+  readonly thread: string;
+  readonly kind: 'rojo' | 'mostaza' | 'crema' | 'star';
+  /** Solo en pantallas anchas, donde el margen es mayor. */
+  readonly wide?: boolean;
+}
+
+const ORNAMENTS: readonly Ornament[] = [
+  { place: 'left-[14px] [animation-duration:5.2s]', thread: 'h-[90px]', kind: 'rojo' },
+  { place: 'left-[44px] [animation-duration:6.1s] [animation-delay:-2s]', thread: 'h-[30px]', kind: 'star', wide: true },
+  { place: 'left-[78px] [animation-duration:5.6s] [animation-delay:-1s]', thread: 'h-[170px]', kind: 'mostaza', wide: true },
+  { place: 'right-[14px] [animation-duration:5.8s] [animation-delay:-3s]', thread: 'h-[120px]', kind: 'mostaza' },
+  { place: 'right-[46px] [animation-duration:6.4s] [animation-delay:-1.5s]', thread: 'h-[50px]', kind: 'crema', wide: true },
+  { place: 'right-[80px] [animation-duration:5.4s] [animation-delay:-4s]', thread: 'h-[200px]', kind: 'rojo', wide: true },
+];
+
+const FILL = { rojo: '#b8232f', mostaza: '#e0a92e', crema: '#f4ead5' } as const;
+---
+
+<div class="advent-ornaments" aria-hidden="true">
+  {
+    ORNAMENTS.map((ornament) => (
+      <span class:list={['advent-ornament', ornament.place, ornament.wide === true && 'advent-ornament-wide']}>
+        <span class:list={['advent-thread', ornament.thread]} />
+        {ornament.kind === 'star' ? (
+          <svg width="30" height="30" viewBox="0 0 30 30">
+            <path
+              d="M15 1l3.6 8.7 9.4.8-7.2 6.1 2.2 9.2L15 20.9l-8 4.9 2.2-9.2L2 10.5l9.4-.8z"
+              fill="#e0a92e"
+              stroke="#9c6f12"
+              stroke-width="1"
+            />
+          </svg>
+        ) : (
+          <svg width="34" height="42" viewBox="0 0 34 42">
+            <rect x="12" y="0" width="10" height="7" rx="1.5" fill="#c9b27a" />
+            <circle cx="17" cy="24" r="16" fill={FILL[ornament.kind]} />
+            <path d="M2.5 21.5q14.5 6 29 0" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="2" />
+            <ellipse cx="11" cy="17" rx="3.5" ry="6" fill="#fff" fill-opacity="0.45" transform="rotate(30 11 17)" />
+          </svg>
+        )}
+      </span>
+    ))
+  }
+</div>

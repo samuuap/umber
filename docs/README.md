@@ -16,6 +16,7 @@ Cómo busca Umber una película a partir de la conversación, para no especialis
 | [7](fase-7-premium.md) | Premium: planes de pago | 💤 Futuro: no empezar hasta acabar la 6 |
 | [8](fase-8-experto-general.md) | Umber experto general: pasarela y trazabilidad, corpus, recomendador, panel de admin y diseño | 🔄 En curso |
 | [9](fase-9-juegos.md) | Juegos del día: «El cartel del día» y «El título del día» | ✅ En marcha: partidas hasta el 10 de octubre de 2027 |
+| [10](fase-10-navidad.md) | Navidad: calendario de adviento (`/navidad`) | ✅ En marcha desde el 1 de diciembre de 2026 |
 
 Leyenda: ✅ completada · 🔄 en curso · ⏳ pendiente · ⛔ bloqueada · 💤 futuro
 

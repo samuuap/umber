@@ -9,6 +9,7 @@
  * Por debajo de `lg`, los enlaces van en un menú a pantalla completa
  * (`<details>`, sin JavaScript); «Entrar» y el modo se quedan a la vista.
  */
+import { adventState, madridNow } from '@/lib/advent-rules';
 import { returnPath } from '@/lib/auth';
 
 interface Props {
@@ -26,6 +27,8 @@ const links = [
   { href: '/chat?mode=movie', label: 'Recomiéndame' },
   { href: '/explorar', label: 'Explorar' },
   { href: '/juegos', label: 'Juegos' },
+  // El calendario de adviento, solo mientras se puede abrir (1–25 de diciembre).
+  ...(adventState(madridNow().day, madridNow().hour).kind === 'open' ? [{ href: '/navidad', label: 'Navidad' }] : []),
   ...(user === null
     ? []
     : [

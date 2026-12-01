@@ -1,0 +1,65 @@
+---
+/**
+ * Navidad: el calendario de adviento. Una película cada día del 1 al 25 de
+ * diciembre, la misma para todos, que cada uno abre con el dedo. El resto del
+ * año, cerrado hasta el diciembre siguiente.
+ */
+import AdventCalendar from '@/components/AdventCalendar.astro';
+import AdventOrnaments from '@/components/AdventOrnaments.astro';
+import Layout from '@/layouts/Layout.astro';
+import { loadAdvent } from '@/lib/advent';
+import { adventState, madridNow } from '@/lib/advent-rules';
+
+const now = madridNow();
+const state = adventState(now.day, now.hour);
+const cells = await loadAdvent(state);
+const year = state.kind === 'open' ? state.year : state.reopensYear;
+---
+
+<Layout
+  title="Calendario de adviento — Umber"
+  description="Una película de Navidad cada día, del 1 al 25 de diciembre. Abre la casilla de hoy y mira dónde verla."
+>
+  <main class="advent-room text-navidad-crema -mb-28 flex-1 overflow-x-clip pb-28">
+    <div class="advent-snowfall" data-advent-snowfall aria-hidden="true"></div>
+    <div class="advent-garland relative" aria-hidden="true"></div>
+    <AdventOrnaments />
+    <div class="relative mx-auto w-full max-w-[80rem] px-4 pt-12 pb-24 sm:px-8 sm:pt-16 lg:px-14">
+      <header class="rise grid grid-cols-1 gap-x-10 gap-y-6 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7 lg:pl-10">
+          <p class="text-navidad-mostaza font-label text-sm font-semibold">Navidad en Umber</p>
+          <h1 class="display-1 relative mt-4 inline-block [text-shadow:3px_3px_0_var(--color-navidad-rojo)]">
+            Calendario de adviento
+            <span class="advent-sparkle -top-11 right-1 text-3xl lg:-top-3 lg:-right-10 lg:text-5xl" aria-hidden="true">✦</span>
+            <span class="advent-sparkle -top-5 right-10 text-base lg:top-10 lg:-right-16 lg:text-2xl" aria-hidden="true">✦</span>
+          </h1>
+        </div>
+        {
+          state.kind === 'open' ? (
+            <p class="lead max-w-md text-[#cfe0d6] lg:col-span-4 lg:col-start-9 lg:pb-3">
+              Una película cada día, hasta Navidad. Abre la casilla de hoy y, con ella abierta, vuelve a tocarla para
+              ver dónde verla.
+            </p>
+          ) : (
+            <p class="lead max-w-md text-[#cfe0d6] lg:col-span-4 lg:col-start-9 lg:pb-3">
+              Volvemos el 1 de diciembre de {state.reopensYear}, con una película cada día hasta Navidad.
+            </p>
+          )
+        }
+      </header>
+
+      <div class="rise relative mt-12 [animation-delay:120ms] lg:mt-16">
+        {/* A los lados del calendario, donde hay margen: el árbol y el muñeco de nieve. */}
+        <img src="/navidad/arbol.svg" alt="" width="180" height="260" class="advent-side advent-side-left" />
+        <img src="/navidad/muneco.svg" alt="" width="180" height="260" class="advent-side advent-side-right" />
+        <AdventCalendar cells={cells} year={year} today={state.kind === 'open' ? state.day : null}
+          todayOpen={state.kind === 'open' && state.openUpTo === state.day} />
+        {/* En portátiles, sin margen a los lados, debajo del calendario (en el móvil, no: van en la portada). */}
+        <div class="advent-sides-below" aria-hidden="true">
+          <img src="/navidad/arbol.svg" alt="" width="180" height="260" />
+          <img src="/navidad/muneco.svg" alt="" width="180" height="260" />
+        </div>
+      </div>
+    </div>
+  </main>
+</Layout>

@@ -8,14 +8,17 @@
  *
  * Después, cómo funciona en tres actos, una frase de Umber como la cartela del
  * cine mudo, «Si te gustó…» (los parecidos de la película de la pantalla), el
- * apartado de la especialidad de otoño y el de los juegos. Es la estética «La
+ * apartado de la especialidad de otoño (del 1 al 25 de diciembre, el calendario
+ * de adviento en su lugar) y el de los juegos. Es la estética «La
  * sala a oscuras» (ver Estética en CLAUDE.md).
  *
  * Umber es general (Fase 8): el ejemplo es una película muy conocida y sus
  * parecidos, y el otoño tiene su propio apartado.
  */
+import AdventOrnaments from '@/components/AdventOrnaments.astro';
 import LeafMark from '@/components/LeafMark.astro';
 import Layout from '@/layouts/Layout.astro';
+import { ADVENT_COLORS, adventState, madridNow } from '@/lib/advent-rules';
 import { errorMessage } from '@/lib/errors';
 import { EXPLORE_PATH } from '@/lib/explore';
 import { gameDay, loadDailyGame, posterImagePath } from '@/lib/games';
@@ -45,9 +48,12 @@ async function loadGames(): Promise<{ posterTeaser: string | null; posterNumber:
 }
 
 const still = await pickStill();
+// Del 1 al 25 de diciembre, el calendario de adviento ocupa el sitio del otoño.
+const madrid = madridNow();
+const advent = adventState(madrid.day, madrid.hour);
 const [related, autumn, games] = await Promise.all([
   still === null ? Promise.resolve([]) : pickRelated(still.id, INDEX_SIZE),
-  pickAutumn(3),
+  advent.kind === 'open' ? Promise.resolve([]) : pickAutumn(3),
   loadGames(),
 ]);
 const indexIsRelated = still !== null && related.length >= MIN_RELATED;
@@ -257,7 +263,7 @@ const SAMPLE = ['', 'A', '', 'E', '', 'A', ''] as const;
 
     {/* ── La cartela: así habla Umber ────────────────────────────────────── */}
     <section aria-label="Cómo habla Umber" class="mx-auto w-full max-w-[80rem] px-5 sm:px-8">
-      <figure class="screen intertitle reveal bg-umber-screen mx-auto max-w-5xl px-7 py-16 text-center sm:px-16 sm:py-24">
+      <figure class="intertitle reveal bg-umber-screen mx-auto max-w-5xl px-7 py-16 text-center sm:px-16 sm:py-24">
         <LeafMark class="text-umber-accent mx-auto size-6" />
         <blockquote class="mx-auto mt-8 max-w-3xl font-serif text-[clamp(1.7rem,3.5vw,2.9rem)] leading-[1.22] tracking-[-0.01em]">
           <p>«¿Te apetece algo que te acompañe en el bajón, <em>o algo que te saque de él</em>?»</p>
@@ -370,7 +376,52 @@ const SAMPLE = ['', 'A', '', 'E', '', 'A', ''] as const;
       )
     }
 
-    {/* ── La especialidad de otoño ───────────────────────────────────────── */}
+    {/* ── Navidad: el calendario de adviento ───────────────────────────────── */}
+    {
+      advent.kind === 'open' ? (
+        <section aria-labelledby="navidad" class="advent-room text-navidad-crema">
+          <div class="advent-garland" aria-hidden="true" />
+          <AdventOrnaments />
+          <div class="mx-auto grid max-w-[80rem] grid-cols-1 gap-14 px-5 py-28 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-x-10 lg:py-36">
+            <div class="reveal lg:col-span-6">
+              <p class="eyebrow text-navidad-mostaza">
+                Navidad
+                <span class="border-navidad-crema/60 text-navidad-crema ml-2 border px-1.5 py-px text-[0.75rem] font-medium">
+                  Nuevo
+                </span>
+              </p>
+              <h2 id="navidad" class="display-2 mt-6 [text-shadow:2px_2px_0_var(--color-navidad-rojo)]">
+                Calendario de adviento
+              </h2>
+              <p class="lead mt-6 max-w-md text-[#cfe0d6]">
+                Una película de Navidad cada día, hasta el 25.{' '}
+                {advent.openUpTo === advent.day
+                  ? `Hoy toca abrir la casilla ${String(advent.day)}.`
+                  : `La casilla ${String(advent.day)} se abre hoy a las 17:00.`}
+              </p>
+              <div class="mt-9">
+                <a href="/navidad" class="btn-primary">
+                  Abrir la casilla de hoy <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+            {/* La casilla de hoy, entre el árbol y el muñeco de nieve. */}
+            <div class="reveal flex items-end justify-center gap-2 sm:gap-4 lg:col-span-5 lg:col-start-8">
+              <img src="/navidad/arbol.svg" alt="" width="180" height="260" class="advent-teaser-side" />
+              <a
+                href="/navidad"
+                class="advent-frame block w-32 shrink-0 min-[380px]:w-36 sm:w-48 lg:w-52"
+                aria-label={`Ir a la casilla ${String(advent.day)} del calendario`}
+              >
+                <span class:list={['advent-cell advent-big block aspect-square', `advent-${ADVENT_COLORS[advent.day - 1] ?? 'rojo'}`]}>
+                  <span class="advent-face">{advent.day}</span>
+                </span>
+              </a>
+              <img src="/navidad/muneco.svg" alt="" width="180" height="260" class="advent-teaser-side" />
+            </div>
+          </div>
+        </section>
+      ) : (
     <section aria-labelledby="otono" class="screen bg-umber-base relative isolate overflow-hidden">
       {
         autumnStill !== null && autumnStill.backdrop_path !== null && (
@@ -431,6 +482,8 @@ const SAMPLE = ['', 'A', '', 'E', '', 'A', ''] as const;
         }
       </div>
     </section>
+      )
+    }
 
     {/* ── Los juegos del día ─────────────────────────────────────────────── */}
     <section aria-labelledby="juegos" class="mx-auto w-full max-w-[80rem] px-5 pt-28 pb-16 sm:px-8 lg:pt-36">

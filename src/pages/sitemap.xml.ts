@@ -10,7 +10,7 @@ import { LEGAL_PAGES } from '@/lib/legal';
 import { getSupabaseClient, unwrap } from '@/lib/supabase';
 
 const PAGE_SIZE = 1000;
-const STATIC_PATHS = ['/', EXPLORE_PATH, '/juegos', '/juegos/cartel', '/juegos/titulo', '/sobre-umber'];
+const STATIC_PATHS = ['/', EXPLORE_PATH, '/juegos', '/juegos/cartel', '/juegos/titulo', '/navidad', '/sobre-umber'];
 
 async function contentIds(): Promise<string[]> {
   const ids: string[] = [];
