@@ -20,10 +20,18 @@ const DISALLOW = [
   '/*?',
 ];
 
+// Fuera del todo: el de Meta recorría las fichas para entrenar modelos, cada una una función.
+const BLOCKED_BOTS = ['meta-externalagent'];
+
 export const GET: APIRoute = ({ url }) =>
   new Response(
-    ['User-agent: *', ...DISALLOW.map((path) => `Disallow: ${path}`), '', `Sitemap: ${url.origin}/sitemap.xml`, ''].join(
-      '\n',
-    ),
+    [
+      ...BLOCKED_BOTS.flatMap((bot) => [`User-agent: ${bot}`, 'Disallow: /', '']),
+      'User-agent: *',
+      ...DISALLOW.map((path) => `Disallow: ${path}`),
+      '',
+      `Sitemap: ${url.origin}/sitemap.xml`,
+      '',
+    ].join('\n'),
     { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, s-maxage=86400' } },
   );
